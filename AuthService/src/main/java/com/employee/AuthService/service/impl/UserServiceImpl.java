@@ -252,6 +252,7 @@ public class UserServiceImpl implements UserService {
 
         EmployeeProfilePayload profilePayload = new EmployeeProfilePayload(
                 request.getEmployeeId(),
+                request.getPersonalEmail(),
                 request.getCurrentAddress(),
                 request.getEmergencyContact(),
                 request.getBloodGroup(),

@@ -2,11 +2,11 @@ package com.employee.AuthService.controller;
 
 import com.employee.AuthService.dto.request.AuthIdentityRequest;
 import com.employee.AuthService.dto.request.UpdateIdentityRequest;
+import com.employee.AuthService.dto.request.UpdatePersonalEmailRequest;
 import com.employee.AuthService.dto.response.ApiResponse;
 import com.employee.AuthService.dto.response.NewUserResponse;
 import com.employee.AuthService.dto.response.SingleResponse;
 import com.employee.AuthService.dto.response.UserStatusGatewayResponse;
-import com.employee.AuthService.enums.UserStatusEnum;
 import com.employee.AuthService.service.InternalService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -33,6 +33,12 @@ public class InternalController {
     @PutMapping("/updateIdentity")
     public ResponseEntity<SingleResponse<?>> updateIdentity(@RequestBody UpdateIdentityRequest request){
         SingleResponse<?> response = internalService.updateIdentity(request);
+        return ResponseEntity.status(200).body(response);
+    }
+
+    @PutMapping("/updatePersonalEmail")
+    public ResponseEntity<SingleResponse<?>> updatePersonalEmail(@RequestBody UpdatePersonalEmailRequest request){
+        SingleResponse<?> response = internalService.updatePersonalEmail(request);
         return ResponseEntity.status(200).body(response);
     }
 

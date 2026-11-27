@@ -18,6 +18,7 @@ public class EmployeeResponse {
     private Long userId;
     private String contact;
     private String emailId;
+    private String personalEmail;
     private Long designationId;
     private String dailyStatus;
     private String role;

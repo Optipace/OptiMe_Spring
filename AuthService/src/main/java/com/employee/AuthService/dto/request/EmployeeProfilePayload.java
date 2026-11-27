@@ -10,6 +10,7 @@ import lombok.Setter;
 @AllArgsConstructor
 public class EmployeeProfilePayload {
     private String employeeId;
+    private String personalEmail;
     private String currentAddress;
     private String emergencyContact;
     private String bloodGroup;

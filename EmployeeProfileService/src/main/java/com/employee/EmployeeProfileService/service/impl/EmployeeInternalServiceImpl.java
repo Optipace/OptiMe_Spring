@@ -113,6 +113,7 @@ public class EmployeeInternalServiceImpl implements EmployeeInternalService {
         int result = currentStatus | 2;
         employee.setProfileStatus(result);
         employee.setAccountStatus(request.getAccountStatus());
+        employee.setPersonalEmail(request.getPersonalEmail());
        Employee empResponse= employeeRepository.save(employee);
         log.info("saved response of Employee registration: {}",empResponse.toString());
         return new SingleResponse<>(
@@ -503,6 +504,9 @@ public class EmployeeInternalServiceImpl implements EmployeeInternalService {
         }
         if (request.getDateOfJoining() != null) {
             employee.setDateOfJoining(request.getDateOfJoining());
+        }
+        if (request.getUserStatus() != null) {
+            employee.setAccountStatus(request.getUserStatus());
         }
         if (request.getWorkTypeId() != null) {
             WorkType workType = workTypeRepository

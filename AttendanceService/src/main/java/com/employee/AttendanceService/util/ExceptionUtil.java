@@ -15,7 +15,7 @@ public record ExceptionUtil(ObjectMapper objectMapper) {
 
     public CustomException feignExceptionHandler(FeignException exception) {
         String rawErrorJson = exception.contentUTF8();
-        log.error("Feign Exception:", rawErrorJson);
+        log.error("In Feign Exception Handler :{}\n ****:{}",exception,exception.contentUTF8());
         String cleanErrorMessage = "Microservice call failed";
         int extractedErrorCode = -100; // Defaults to MICROSERVICE_CALL_FAILED code
 

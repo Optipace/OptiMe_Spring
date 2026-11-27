@@ -3,6 +3,7 @@ package com.employee.AuthService.service.impl;
 import com.employee.AuthService.client.EmployeeClient;
 import com.employee.AuthService.dto.request.AuthIdentityRequest;
 import com.employee.AuthService.dto.request.UpdateIdentityRequest;
+import com.employee.AuthService.dto.request.UpdatePersonalEmailRequest;
 import com.employee.AuthService.dto.response.*;
 import com.employee.AuthService.enums.CustomStatus;
 import com.employee.AuthService.enums.RoleEnum;
@@ -13,7 +14,6 @@ import com.employee.AuthService.service.InternalService;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -96,6 +96,9 @@ public class InternalServiceImpl implements InternalService {
         if (request.getRole() != null) {
             user.setRole(request.getRole());
         }
+        if (request.getUserStatus() != null) {
+            user.setUserStatus(request.getUserStatus());
+        }
         userRepository.save(user);
         return new SingleResponse<>(
                 null,
@@ -117,6 +120,16 @@ public class InternalServiceImpl implements InternalService {
                 userResponse.getUserStatus(),
                 userResponse.getIsDiscontinued()
         );
+    }
+
+    @Override
+    public SingleResponse<?> updatePersonalEmail(UpdatePersonalEmailRequest request) {
+        User userDetail = userRepository.findById(request.getId()).orElseThrow(
+                ()->new CustomException(null,CustomStatus.USER_NOT_FOUND,404)
+        );
+        userDetail.setPersonalEmail(request.getPersonalEmail());
+        userRepository.save(userDetail);
+        return new SingleResponse<>(null,CustomStatus.SUCCESS);
     }
 
     @Override

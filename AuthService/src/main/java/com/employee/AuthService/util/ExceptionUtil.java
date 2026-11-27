@@ -14,7 +14,7 @@ import tools.jackson.databind.ObjectMapper;
 public record ExceptionUtil(ObjectMapper objectMapper) {
 
     public CustomException feignExceptionHandler(FeignException exception) {
-        log.error("In Feign Exception Handler :{}{}",exception,exception.contentUTF8());
+        log.error("In Feign Exception Handler :{}\n ****:{}",exception,exception.contentUTF8());
 
         String rawErrorJson = exception.contentUTF8();
         String cleanErrorMessage = "Microservice call failed";

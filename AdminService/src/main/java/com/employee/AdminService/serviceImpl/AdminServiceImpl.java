@@ -1111,6 +1111,7 @@ public class AdminServiceImpl implements AdminService {
         userRequest.setEmailId(request.getEmailId());
         userRequest.setContact(request.getContact());
         userRequest.setRole(request.getRole());
+        userRequest.setUserStatus(request.getUserStatus());
         AdminUpdateEmployeeRequest employeeRequest = new AdminUpdateEmployeeRequest();
         employeeRequest.setEmployeeId(request.getEmployeeId());
         employeeRequest.setEmployeeName(request.getEmployeeName());
@@ -1123,6 +1124,7 @@ public class AdminServiceImpl implements AdminService {
         employeeRequest.setOfficeId(request.getOfficeId());
         employeeRequest.setWorkTypeId(request.getWorkTypeId());
         employeeRequest.setDesignationId(request.getDesignationId());
+        employeeRequest.setUserStatus(request.getUserStatus());
         try {
             authClient.updateIdentity(userRequest);
             apiResponse = employeeClient.updateProfile(employeeRequest);

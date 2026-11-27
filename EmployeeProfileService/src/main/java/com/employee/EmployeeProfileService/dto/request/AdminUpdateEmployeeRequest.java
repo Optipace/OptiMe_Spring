@@ -1,5 +1,6 @@
 package com.employee.EmployeeProfileService.dto.request;
 
+import com.employee.EmployeeProfileService.enums.AccountStatus;
 import com.employee.EmployeeProfileService.enums.GenderEnum;
 import com.employee.EmployeeProfileService.enums.RoleEnum;
 import lombok.AllArgsConstructor;
@@ -27,4 +28,5 @@ public class AdminUpdateEmployeeRequest {
     private Long workTypeId;
     private Long designationId;
     private Long officeId;
+    private AccountStatus userStatus;
 }

@@ -2,6 +2,7 @@ package com.employee.EmployeeProfileService.service.impl;
 
 import com.employee.EmployeeProfileService.client.AdminClient;
 import com.employee.EmployeeProfileService.client.AttendanceClient;
+import com.employee.EmployeeProfileService.client.Authclient;
 import com.employee.EmployeeProfileService.client.CommunicationClient;
 import com.employee.EmployeeProfileService.config.AppProperties;
 import com.employee.EmployeeProfileService.dto.request.*;
@@ -17,6 +18,7 @@ import com.employee.EmployeeProfileService.repository.EmployeeDocumentRepository
 import com.employee.EmployeeProfileService.repository.EmployeeRepository;
 import com.employee.EmployeeProfileService.repository.FeedbackRepository;
 import com.employee.EmployeeProfileService.service.EmployeeService;
+import com.employee.EmployeeProfileService.util.ExceptionUtil;
 import feign.FeignException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -61,9 +63,13 @@ public class EmployeeServiceImplementation implements EmployeeService {
 
     private final AdminClient adminClient;
 
+    private final Authclient authclient;
+
     private final EmployeeDocumentRepository employeeDocumentRepository;
 
     private final BankAccountRepository bankAccountRepository;
+
+    private final ExceptionUtil exceptionUtil;
 
     @Override
     public SingleResponse<List<ListOfEmployeeResponse>> getAllEmployees() {
@@ -166,39 +172,8 @@ public class EmployeeServiceImplementation implements EmployeeService {
 //            }
 
         } catch (FeignException e) {
-            String rawErrorJson = e.contentUTF8();
-            log.error("{}<----string", e.toString());
-            String cleanErrorMessage = "Microservice call failed";
-            int extractedErrorCode = -100; // Defaults to MICROSERVICE_CALL_FAILED code
-
-            try {
-                JsonNode errorNode = objectMapper.readTree(rawErrorJson);
-
-                // Navigate inside the nested "response" block
-                if (errorNode.has("response")) {
-                    JsonNode responseNode = errorNode.get("response");
-                    if (responseNode.has("message")) {
-                        cleanErrorMessage = responseNode.get("message").asText();
-                    }
-                    if (responseNode.has("code")) {
-                        extractedErrorCode = responseNode.get("code").asInt();
-                    }
-                } else if (errorNode.has("message")) {
-                    cleanErrorMessage = errorNode.get("message").asText();
-                }
-            } catch (Exception parseException) {
-                cleanErrorMessage = rawErrorJson;
-            }
-
-            int httpStatusValue = (e.status() > 0) ? e.status() : HttpStatus.INTERNAL_SERVER_ERROR.value();
-
-            // Map the integer code to the correct Enum instance safely
-            CustomStatus status = CustomStatus.fromCode(extractedErrorCode);
-
-            // Pass the clean extracted message to CustomException
-            throw new CustomException(cleanErrorMessage, status, httpStatusValue);
+            throw exceptionUtil.feignExceptionHandler(e);
         }
-
 
 //        if (office != null) {
 //            OfficeResponse officeResponse = mapperModel.map(office, OfficeResponse.class);
@@ -610,6 +585,17 @@ public class EmployeeServiceImplementation implements EmployeeService {
                                 CustomStatus.EMPLOYEE_ID_NOT_FOUND,
                                 404
                         ));
+
+        try {
+            UpdatePersonalEmailRequest authPayload = new UpdatePersonalEmailRequest(
+                    employee.getUserId(),
+                    request.getPersonalEmail()
+            );
+            authclient.updatePersonalEmail(authPayload);
+        } catch (FeignException e) {
+            throw exceptionUtil.feignExceptionHandler(e);
+        }
+
         if(request.getCurrentAddress()!=null){
             employee.setCurrentAddress(request.getCurrentAddress());
         }
@@ -621,6 +607,9 @@ public class EmployeeServiceImplementation implements EmployeeService {
         }
         if(request.getBloodGroup()!=null){
             employee.setBloodGroup(request.getBloodGroup());
+        }
+        if(request.getPersonalEmail()!=null){
+            employee.setPersonalEmail(request.getPersonalEmail());
         }
         employeeRepository.save(employee);
         return new SingleResponse<>(

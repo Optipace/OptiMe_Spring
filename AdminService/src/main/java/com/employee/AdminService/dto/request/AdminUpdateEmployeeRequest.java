@@ -2,6 +2,7 @@ package com.employee.AdminService.dto.request;
 
 import com.employee.AdminService.enums.GenderEnum;
 import com.employee.AdminService.enums.RoleEnum;
+import com.employee.AdminService.enums.UserStatusEnum;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -30,4 +31,5 @@ public class AdminUpdateEmployeeRequest {
     private Long workTypeId;
     private Long designationId;
     private Long officeId;
+    private UserStatusEnum userStatus;
 }

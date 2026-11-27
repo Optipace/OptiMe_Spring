@@ -1,6 +1,7 @@
 package com.employee.AuthService.dto.request;
 
 import com.employee.AuthService.enums.RoleEnum;
+import com.employee.AuthService.enums.UserStatusEnum;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -17,4 +18,5 @@ public class UpdateIdentityRequest {
     private String emailId;
     private String contact;
     private RoleEnum role;
+    private UserStatusEnum userStatus;
 }

@@ -2,10 +2,7 @@ package com.employee.EmployeeProfileService.model;
 
 import com.employee.EmployeeProfileService.enums.*;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.*;
 import lombok.*;
 
 import java.time.LocalDate;
@@ -42,6 +39,13 @@ public class Employee {
     @Email(message = "Please provide a valid email address")
     @Column(name = "email_id", nullable = false, unique = true, length = 50)
     private String emailId;
+
+    @Size(max = 40, message = "Email must not exceed 40 characters")
+    @Pattern(
+            regexp = "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}",
+            message = "Provide valid Email-Id"
+    )
+    private String personalEmail;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "account_status", length = 20)
