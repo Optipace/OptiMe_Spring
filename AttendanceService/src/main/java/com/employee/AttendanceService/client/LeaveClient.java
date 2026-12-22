@@ -21,8 +21,12 @@ public interface LeaveClient {
     @GetMapping("/api/leave/internal/leaveDates/{employeeId}")
     SingleResponse<Set<LocalDate>> getEmployeeLeaveDatesInRange(
             @PathVariable("employeeId") Long employeeId,
-            @RequestParam("startDate") LocalDate startDate,
-            @RequestParam("endDate") LocalDate endDate
+            @RequestParam("startDate")
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate startDate,
+            @RequestParam("endDate")
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate endDate
     );
 
     @GetMapping("/api/leave/internal/checkHoliday")
