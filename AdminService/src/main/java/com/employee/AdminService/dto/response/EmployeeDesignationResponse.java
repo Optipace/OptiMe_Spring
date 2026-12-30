@@ -12,4 +12,5 @@ import lombok.Setter;
 public class EmployeeDesignationResponse {
     private Long id;
     private String designation;
+    private String status;
 }

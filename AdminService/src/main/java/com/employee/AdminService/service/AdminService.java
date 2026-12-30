@@ -48,4 +48,14 @@ public interface AdminService {
     SingleResponse<?> updateCheckoutRecordByEmpId(UpdateCheckOutRecordsRequest request);
 
     SingleResponse<?> updateEmployee(UpdateEmployeeRequest request);
+
+    SingleResponse<List<EmployeeDesignationResponse>> getDesignations();
+
+    SingleResponse<EmployeeDesignationResponse> addDesignation(DesignationRequest request);
+
+    SingleResponse<EmployeeDesignationResponse> updateDesignation(UpdateDesignationRequest request);
+
+    SingleResponse<?> deleteDesignation(Long id);
+
+    SingleResponse<EmployeeDesignationResponse> activateDesignation(Long id);
 }

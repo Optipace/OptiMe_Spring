@@ -156,4 +156,29 @@ public class AdminController {
         return ResponseEntity.status(200).body(adminService.updateEmployee(request));
     }
 
+    @GetMapping("/getDesignations")
+    public ResponseEntity<SingleResponse<List<EmployeeDesignationResponse>>> getDesignations() {
+        return ResponseEntity.status(HttpStatus.OK).body(adminService.getDesignations());
+    }
+
+    @PostMapping("/addDesignation")
+    public ResponseEntity<SingleResponse<EmployeeDesignationResponse>> addDesignation(@Valid @RequestBody DesignationRequest request) {
+        return ResponseEntity.status(HttpStatus.OK).body(adminService.addDesignation(request));
+    }
+
+    @PutMapping("/updateDesignation")
+    public ResponseEntity<SingleResponse<EmployeeDesignationResponse>> updateDesignation(@Valid @RequestBody UpdateDesignationRequest request) {
+        return ResponseEntity.status(HttpStatus.OK).body(adminService.updateDesignation(request));
+    }
+
+    @PutMapping("/deleteDesignation/{id}")
+    public ResponseEntity<SingleResponse<?>> deleteDesignation(@PathVariable("id") Long id) {
+        return ResponseEntity.status(HttpStatus.OK).body(adminService.deleteDesignation(id));
+    }
+
+    @PutMapping("/activateDesignation/{id}")
+    public ResponseEntity<SingleResponse<EmployeeDesignationResponse>> activateDesignation(@PathVariable("id") Long id) {
+        return ResponseEntity.status(HttpStatus.OK).body(adminService.activateDesignation(id));
+    }
+
 }

@@ -1178,4 +1178,98 @@ public class AdminServiceImpl implements AdminService {
         );
     }
 
+    @Override
+    public SingleResponse<List<EmployeeDesignationResponse>> getDesignations() {
+        try {
+            SingleResponse<List<EmployeeDesignationResponse>> response = employeeClient.getDesignations();
+            if (response == null) {
+                throw new CustomException(null, CustomStatus.MICROSERVICE_CALL_FAILED, 502);
+            }
+            return response;
+        } catch (FeignException e) {
+            throw translateFeignException(e);
+        }
+    }
+
+    @Override
+    public SingleResponse<EmployeeDesignationResponse> addDesignation(DesignationRequest request) {
+        try {
+            SingleResponse<EmployeeDesignationResponse> response = employeeClient.addDesignation(request);
+            if (response == null) {
+                throw new CustomException(null, CustomStatus.MICROSERVICE_CALL_FAILED, 502);
+            }
+            return response;
+        } catch (FeignException e) {
+            throw translateFeignException(e);
+        }
+    }
+
+    @Override
+    public SingleResponse<EmployeeDesignationResponse> updateDesignation(UpdateDesignationRequest request) {
+        try {
+            SingleResponse<EmployeeDesignationResponse> response = employeeClient.updateDesignation(request);
+            if (response == null) {
+                throw new CustomException(null, CustomStatus.MICROSERVICE_CALL_FAILED, 502);
+            }
+            return response;
+        } catch (FeignException e) {
+            throw translateFeignException(e);
+        }
+    }
+
+    @Override
+    public SingleResponse<?> deleteDesignation(Long id) {
+        try {
+            SingleResponse<?> response = employeeClient.deleteDesignation(id);
+            if (response == null) {
+                throw new CustomException(null, CustomStatus.MICROSERVICE_CALL_FAILED, 502);
+            }
+            return response;
+        } catch (FeignException e) {
+            throw translateFeignException(e);
+        }
+    }
+
+    @Override
+    public SingleResponse<EmployeeDesignationResponse> activateDesignation(Long id) {
+        try {
+            SingleResponse<EmployeeDesignationResponse> response = employeeClient.activateDesignation(id);
+            if (response == null) {
+                throw new CustomException(null, CustomStatus.MICROSERVICE_CALL_FAILED, 502);
+            }
+            return response;
+        } catch (FeignException e) {
+            throw translateFeignException(e);
+        }
+    }
+
+    private CustomException translateFeignException(FeignException e) {
+        String rawErrorJson = e.contentUTF8();
+        String cleanErrorMessage = "Microservice call failed";
+        int extractedErrorCode = CustomStatus.MICROSERVICE_CALL_FAILED.getCode();
+
+        if (rawErrorJson != null && !rawErrorJson.isBlank()) {
+            try {
+                JsonNode errorNode = objectMapper.readTree(rawErrorJson);
+                if (errorNode.has("response")) {
+                    JsonNode responseNode = errorNode.get("response");
+                    if (responseNode.has("message")) {
+                        cleanErrorMessage = responseNode.get("message").asText();
+                    }
+                    if (responseNode.has("code")) {
+                        extractedErrorCode = responseNode.get("code").asInt();
+                    }
+                } else if (errorNode.has("message")) {
+                    cleanErrorMessage = errorNode.get("message").asText();
+                }
+            } catch (Exception parseException) {
+                cleanErrorMessage = rawErrorJson;
+            }
+        }
+
+        int httpStatusValue = (e.status() > 0) ? e.status() : HttpStatus.INTERNAL_SERVER_ERROR.value();
+        CustomStatus status = CustomStatus.fromCode(extractedErrorCode);
+        return new CustomException(cleanErrorMessage, status, httpStatusValue);
+    }
+
 }

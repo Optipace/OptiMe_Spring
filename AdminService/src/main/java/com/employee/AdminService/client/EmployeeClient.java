@@ -1,8 +1,10 @@
 package com.employee.AdminService.client;
 
 import com.employee.AdminService.dto.request.AdminUpdateEmployeeRequest;
+import com.employee.AdminService.dto.request.DesignationRequest;
 import com.employee.AdminService.dto.request.EmployeeProfilePayload;
 import com.employee.AdminService.dto.request.FeedbackUpdateRequest;
+import com.employee.AdminService.dto.request.UpdateDesignationRequest;
 import com.employee.AdminService.dto.response.*;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.data.domain.Pageable;
@@ -39,4 +41,19 @@ public interface EmployeeClient {
 
     @PutMapping("/api/employee/internal/updateProfile")
     SingleResponse<?> updateProfile(@RequestBody AdminUpdateEmployeeRequest request);
+
+    @GetMapping("/api/employee/internal/getDesignations")
+    SingleResponse<List<EmployeeDesignationResponse>> getDesignations();
+
+    @PostMapping("/api/employee/internal/addDesignation")
+    SingleResponse<EmployeeDesignationResponse> addDesignation(@RequestBody DesignationRequest request);
+
+    @PutMapping("/api/employee/internal/updateDesignation")
+    SingleResponse<EmployeeDesignationResponse> updateDesignation(@RequestBody UpdateDesignationRequest request);
+
+    @PutMapping("/api/employee/internal/deleteDesignation/{id}")
+    SingleResponse<?> deleteDesignation(@PathVariable("id") Long id);
+
+    @PutMapping("/api/employee/internal/activateDesignation/{id}")
+    SingleResponse<EmployeeDesignationResponse> activateDesignation(@PathVariable("id") Long id);
 }

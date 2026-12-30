@@ -45,6 +45,7 @@ public enum CustomStatus {
     EMPLOYEE_PROFILE_NOT_FOUND(-40, "Employee profile not found."),
     PROFILE_ALREADY_COMPLETED(-44, "Profile is already completed."),
     DESIGNATION_NOT_FOUND(-90, "Provide designation not found in the database"),
+    DESIGNATION_ALREADY_EXISTS(-93, "Designation already exists."),
 
     // 203: Leave Management Failures
     DUPLICATE_LEAVE_APPLICATION(-80, "You have already applied for leave during this date range."),
