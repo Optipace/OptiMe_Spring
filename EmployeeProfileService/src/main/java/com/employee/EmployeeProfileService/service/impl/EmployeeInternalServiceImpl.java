@@ -6,6 +6,7 @@ import com.employee.EmployeeProfileService.dto.request.*;
 import com.employee.EmployeeProfileService.dto.response.*;
 import com.employee.EmployeeProfileService.enums.AccountStatus;
 import com.employee.EmployeeProfileService.enums.CustomStatus;
+import com.employee.EmployeeProfileService.enums.DesignationStatus;
 import com.employee.EmployeeProfileService.enums.IsDiscontinued;
 import com.employee.EmployeeProfileService.enums.RoleEnum;
 import com.employee.EmployeeProfileService.exception.CustomException;
@@ -206,8 +207,13 @@ public class EmployeeInternalServiceImpl implements EmployeeInternalService {
         List<EmployeeStatus> employeeStatusList = employeeStatusRepository.findAll();
 
         List<EmployeeDesignationResponse> employeeDesignationResponseList = employeeDesignationList.stream()
+                .filter(d -> d.getStatus() == null || d.getStatus() == DesignationStatus.ACTIVE)
                 .sorted(Comparator.comparing(EmployeeDesignation::getId))
-                .map(designation -> modelMapper.map(designation, EmployeeDesignationResponse.class))
+                .map(designation -> new EmployeeDesignationResponse(
+                        designation.getId(),
+                        designation.getDesignation(),
+                        designation.getStatus() != null ? designation.getStatus().name() : DesignationStatus.ACTIVE.name()
+                ))
                 .toList();
 
         List<WorkTypeResponse> workTypeResponseList = workTypeList.stream()
@@ -579,6 +585,86 @@ public class EmployeeInternalServiceImpl implements EmployeeInternalService {
         return new SingleResponse<>(
                 null,
                 CustomStatus.SUCCESS
+        );
+    }
+
+    @Override
+    public SingleResponse<List<EmployeeDesignationResponse>> getDesignations() {
+        List<EmployeeDesignationResponse> list = designationRepository.findAll().stream()
+                .sorted(Comparator.comparing(EmployeeDesignation::getId))
+                .map(this::toDesignationResponse)
+                .toList();
+        return new SingleResponse<>(list, CustomStatus.SUCCESS);
+    }
+
+    @Override
+    public SingleResponse<EmployeeDesignationResponse> addDesignation(DesignationRequest request) {
+        String trimmedName = request.getDesignation().trim();
+        Optional<EmployeeDesignation> existingOpt = designationRepository.findByDesignationIgnoreCase(trimmedName);
+
+        if (existingOpt.isPresent()) {
+            EmployeeDesignation existing = existingOpt.get();
+            if (existing.getStatus() == DesignationStatus.DELETED) {
+                existing.setDesignation(trimmedName);
+                existing.setStatus(DesignationStatus.ACTIVE);
+                EmployeeDesignation reactivated = designationRepository.save(existing);
+                return new SingleResponse<>(toDesignationResponse(reactivated), CustomStatus.SUCCESS);
+            }
+            throw new CustomException("Designation already exists", CustomStatus.DESIGNATION_ALREADY_EXISTS, 409);
+        }
+
+        EmployeeDesignation entity = new EmployeeDesignation();
+        entity.setDesignation(trimmedName);
+        entity.setStatus(DesignationStatus.ACTIVE);
+        EmployeeDesignation saved = designationRepository.save(entity);
+        return new SingleResponse<>(toDesignationResponse(saved), CustomStatus.SUCCESS);
+    }
+
+    @Override
+    public SingleResponse<EmployeeDesignationResponse> updateDesignation(UpdateDesignationRequest request) {
+        EmployeeDesignation existing = designationRepository.findById(request.getId())
+                .orElseThrow(() -> new CustomException("No such designation found", CustomStatus.DESIGNATION_NOT_FOUND, 404));
+
+        if (existing.getStatus() == DesignationStatus.DELETED) {
+            throw new CustomException("Cannot update a deleted designation", CustomStatus.DESIGNATION_NOT_FOUND, 404);
+        }
+
+        String trimmedName = request.getDesignation().trim();
+        Optional<EmployeeDesignation> duplicateOpt = designationRepository.findByDesignationIgnoreCase(trimmedName);
+        if (duplicateOpt.isPresent() && !duplicateOpt.get().getId().equals(existing.getId())) {
+            throw new CustomException("Designation already exists", CustomStatus.DESIGNATION_ALREADY_EXISTS, 409);
+        }
+
+        existing.setDesignation(trimmedName);
+        EmployeeDesignation updated = designationRepository.save(existing);
+        return new SingleResponse<>(toDesignationResponse(updated), CustomStatus.SUCCESS);
+    }
+
+    @Override
+    public SingleResponse<?> deleteDesignation(Long id) {
+        EmployeeDesignation existing = designationRepository.findById(id)
+                .orElseThrow(() -> new CustomException("No such designation found", CustomStatus.DESIGNATION_NOT_FOUND, 404));
+
+        existing.setStatus(DesignationStatus.DELETED);
+        designationRepository.save(existing);
+        return new SingleResponse<>(null, CustomStatus.SUCCESS);
+    }
+
+    @Override
+    public SingleResponse<EmployeeDesignationResponse> activateDesignation(Long id) {
+        EmployeeDesignation existing = designationRepository.findById(id)
+                .orElseThrow(() -> new CustomException("No such designation found", CustomStatus.DESIGNATION_NOT_FOUND, 404));
+
+        existing.setStatus(DesignationStatus.ACTIVE);
+        EmployeeDesignation updated = designationRepository.save(existing);
+        return new SingleResponse<>(toDesignationResponse(updated), CustomStatus.SUCCESS);
+    }
+
+    private EmployeeDesignationResponse toDesignationResponse(EmployeeDesignation designation) {
+        return new EmployeeDesignationResponse(
+                designation.getId(),
+                designation.getDesignation(),
+                designation.getStatus() != null ? designation.getStatus().name() : DesignationStatus.ACTIVE.name()
         );
     }
 }

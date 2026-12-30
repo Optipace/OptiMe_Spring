@@ -52,4 +52,14 @@ public interface EmployeeInternalService {
     public SingleResponse<List<EmployeeIdNameOfficeIdResponse>> getAllEmployeeIdAndName();
 
     public SingleResponse<?> updateEmployeeIsDisContinued(Long empId);
+
+    public SingleResponse<List<EmployeeDesignationResponse>> getDesignations();
+
+    public SingleResponse<EmployeeDesignationResponse> addDesignation(DesignationRequest request);
+
+    public SingleResponse<EmployeeDesignationResponse> updateDesignation(UpdateDesignationRequest request);
+
+    public SingleResponse<?> deleteDesignation(Long id);
+
+    public SingleResponse<EmployeeDesignationResponse> activateDesignation(Long id);
 }

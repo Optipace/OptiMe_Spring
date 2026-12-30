@@ -130,4 +130,29 @@ public class EmployeeInternalController {
         SingleResponse<?> response = empInternalService.updateProfile(request);
         return ResponseEntity.status(200).body(response);
     }
+
+    @GetMapping("/getDesignations")
+    public SingleResponse<List<EmployeeDesignationResponse>> getDesignations() {
+        return empInternalService.getDesignations();
+    }
+
+    @PostMapping("/addDesignation")
+    public SingleResponse<EmployeeDesignationResponse> addDesignation(@Valid @RequestBody DesignationRequest request) {
+        return empInternalService.addDesignation(request);
+    }
+
+    @PutMapping("/updateDesignation")
+    public SingleResponse<EmployeeDesignationResponse> updateDesignation(@Valid @RequestBody UpdateDesignationRequest request) {
+        return empInternalService.updateDesignation(request);
+    }
+
+    @PutMapping("/deleteDesignation/{id}")
+    public SingleResponse<?> deleteDesignation(@PathVariable("id") Long id) {
+        return empInternalService.deleteDesignation(id);
+    }
+
+    @PutMapping("/activateDesignation/{id}")
+    public SingleResponse<EmployeeDesignationResponse> activateDesignation(@PathVariable("id") Long id) {
+        return empInternalService.activateDesignation(id);
+    }
 }
