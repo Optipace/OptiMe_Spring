@@ -32,4 +32,17 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
 
     // 2. Fetch as a plain list (If you don't need pagination)
     List<Employee> findByRole(RoleEnum role);
+
+    @Query("""
+            SELECT e FROM Employee e
+            LEFT JOIN e.designation d
+            LEFT JOIN e.workType w
+            WHERE LOWER(COALESCE(e.employeeName, '')) LIKE LOWER(CONCAT('%', :search, '%'))
+               OR LOWER(COALESCE(e.employeeId, '')) LIKE LOWER(CONCAT('%', :search, '%'))
+               OR LOWER(COALESCE(e.emailId, '')) LIKE LOWER(CONCAT('%', :search, '%'))
+               OR LOWER(COALESCE(e.contact, '')) LIKE LOWER(CONCAT('%', :search, '%'))
+               OR LOWER(COALESCE(d.designation, '')) LIKE LOWER(CONCAT('%', :search, '%'))
+               OR LOWER(COALESCE(w.name, '')) LIKE LOWER(CONCAT('%', :search, '%'))
+            """)
+    Page<Employee> searchEmployees(@Param("search") String search, Pageable pageable);
 }

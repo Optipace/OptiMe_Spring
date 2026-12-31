@@ -31,7 +31,10 @@ public interface EmployeeClient {
     SingleResponse<MasterEmployeeResponse> getMasterDetails();
 
     @GetMapping("/api/employee/internal/getAllEmployee")
-    SingleResponse<PageResponse<EmployeeResponse>> getAllEmployee(Pageable pageable);
+    SingleResponse<PageResponse<EmployeeResponse>> getAllEmployee(
+            @RequestParam("page") int page,
+            @RequestParam("size") int size,
+            @RequestParam(value = "search", required = false) String search);
 
     @GetMapping("/api/employee/internal/isHrEmpId")
     boolean isHrEmployeeId(@RequestParam("employeeId")Long hrEmpId);

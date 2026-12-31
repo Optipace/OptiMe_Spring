@@ -35,7 +35,7 @@ public interface EmployeeInternalService {
 
     public boolean getWorkTypeId(Long workTypeId);
 
-    public SingleResponse<PageResponse<EmployeeResponse>> getAllEmployee(Pageable pageable);
+    public SingleResponse<PageResponse<EmployeeResponse>> getAllEmployee(Pageable pageable, String search);
 
     public SingleResponse<ListOfEmployeeIdResponse> getAllEmployeeId();
 

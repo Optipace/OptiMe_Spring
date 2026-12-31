@@ -20,6 +20,10 @@ import java.time.LocalDate;
 @NoArgsConstructor
 
 public class UpdateEmployeeRequest {
+    private Long id;
+
+    private Long userId;
+
     @NotNull(message = "Employee id must not be null")
     private String employeeId;
 

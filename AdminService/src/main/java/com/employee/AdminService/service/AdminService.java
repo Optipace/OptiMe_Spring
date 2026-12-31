@@ -9,7 +9,7 @@ import java.util.List;
 public interface AdminService {
     public SingleResponse<?> addNewUser(RegisterRequest request, String adminEmployeeId);
 
-    public SingleResponse<PageResponse<EmployeeResponse>> getAllEmployee(Pageable pageable);
+    public SingleResponse<PageResponse<EmployeeResponse>> getAllEmployee(Pageable pageable, String search);
 
     public SingleResponse<?> addNewOffice(AddNewOfficeRequest request);
 

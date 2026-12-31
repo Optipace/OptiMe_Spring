@@ -324,16 +324,30 @@ public class EmployeeInternalServiceImpl implements EmployeeInternalService {
     }
 
     @Override
-    public SingleResponse<PageResponse<EmployeeResponse>> getAllEmployee(Pageable pageable) {
+    public SingleResponse<PageResponse<EmployeeResponse>> getAllEmployee(Pageable pageable, String search) {
         Pageable sortedPageable = pageable.getSort().isSorted() ? pageable :
                 PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
                         Sort.by(Sort.Order.asc("employeeName").nullsLast()));
 
-        Page<Employee> employeePage = employeeRepository.findAll(sortedPageable);
+        boolean hasSearch = search != null && !search.isBlank();
+        Page<Employee> employeePage = hasSearch
+                ? employeeRepository.searchEmployees(search.trim(), sortedPageable)
+                : employeeRepository.findAll(sortedPageable);
         List<Employee> employeeList = employeePage.getContent();
 
-        if(employeePage.isEmpty()){
-            throw new CustomException("Employee Records not found", CustomStatus.EMPLOYEE_NOT_FOUND,404);
+        if (employeePage.isEmpty()) {
+            if (hasSearch) {
+                PageResponse<EmployeeResponse> emptyResponse = new PageResponse<>(
+                        List.of(),
+                        employeePage.getNumber(),
+                        employeePage.getSize(),
+                        0,
+                        0,
+                        true
+                );
+                return new SingleResponse<>(emptyResponse, CustomStatus.SUCCESS);
+            }
+            throw new CustomException("Employee Records not found", CustomStatus.EMPLOYEE_NOT_FOUND, 404);
         }
 
 //        List<String> employeeIds = employeeList.stream()
@@ -473,20 +487,35 @@ public class EmployeeInternalServiceImpl implements EmployeeInternalService {
 
     @Override
     public SingleResponse<?> updateProfile(AdminUpdateEmployeeRequest request) {
-        if (request.getEmployeeId() == null) {
+        if (request.getId() == null && request.getEmployeeId() == null) {
             throw new CustomException(
                     null,
                     CustomStatus.EMPLOYEE_ID_NOT_FOUND,
                     404
             );
         }
-        Employee employee = employeeRepository.findEmployeeByEmployeeId(request.getEmployeeId())
+        Employee employee = (request.getId() != null
+                ? employeeRepository.findById(request.getId())
+                : employeeRepository.findEmployeeByEmployeeId(request.getEmployeeId()))
                 .orElseThrow(() ->
                         new CustomException(
                                 null,
-                                CustomStatus.EMPLOYEE_ID_NOT_FOUND,
+                                request.getId() != null ? CustomStatus.EMPLOYEE_NOT_FOUND : CustomStatus.EMPLOYEE_ID_NOT_FOUND,
                                 404
                         ));
+        if (request.getEmployeeId() != null && !request.getEmployeeId().isBlank()) {
+            String newEmployeeId = request.getEmployeeId().trim();
+            if (!newEmployeeId.equals(employee.getEmployeeId())) {
+                if (employeeRepository.findEmployeeByEmployeeId(newEmployeeId).isPresent()) {
+                    throw new CustomException(
+                            "Employee ID already exists.",
+                            CustomStatus.EMPLOYEE_ID_ALREADY_EXISTS,
+                            409
+                    );
+                }
+                employee.setEmployeeId(newEmployeeId);
+            }
+        }
         if (request.getEmployeeName() != null) {
             employee.setEmployeeName(request.getEmployeeName());
         }

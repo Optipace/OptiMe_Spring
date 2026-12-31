@@ -15,6 +15,7 @@ import javax.management.relation.Role;
 @NoArgsConstructor
 
 public class UpdateIdentityRequest {
+    private Long id;
     private String employeeId;
     private String userName;
     private String emailId;

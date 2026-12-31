@@ -77,13 +77,28 @@ public class InternalServiceImpl implements InternalService {
 
     @Override
     public SingleResponse<?> updateIdentity(UpdateIdentityRequest request) {
-        User user = userRepository.findByEmployeeId(request.getEmployeeId())
+        User user = (request.getId() != null
+                ? userRepository.findById(request.getId())
+                : userRepository.findByEmployeeId(request.getEmployeeId()))
                 .orElseThrow(() ->
                         new CustomException(
                                 null,
-                                CustomStatus.EMPLOYEE_ID_NOT_FOUND,
+                                request.getId() != null ? CustomStatus.USER_NOT_FOUND : CustomStatus.EMPLOYEE_ID_NOT_FOUND,
                                 404
                         ));
+        if (request.getEmployeeId() != null && !request.getEmployeeId().isBlank()) {
+            String newEmployeeId = request.getEmployeeId().trim();
+            if (!newEmployeeId.equals(user.getEmployeeId())) {
+                if (userRepository.findByEmployeeId(newEmployeeId).isPresent()) {
+                    throw new CustomException(
+                            "Employee ID already exists.",
+                            CustomStatus.EMPLOYEE_ID_ALREADY_EXISTS,
+                            409
+                    );
+                }
+                user.setEmployeeId(newEmployeeId);
+            }
+        }
         if (request.getUserName() != null) {
             user.setUserName(request.getUserName());
         }

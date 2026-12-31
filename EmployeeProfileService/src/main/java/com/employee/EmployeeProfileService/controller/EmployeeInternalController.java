@@ -90,8 +90,10 @@ public class EmployeeInternalController {
     }
 
     @GetMapping("/getAllEmployee")
-    public SingleResponse<PageResponse<EmployeeResponse>> getAllEmployee(Pageable pageable){
-        SingleResponse<PageResponse<EmployeeResponse>> response = empInternalService.getAllEmployee(pageable);
+    public SingleResponse<PageResponse<EmployeeResponse>> getAllEmployee(
+            Pageable pageable,
+            @RequestParam(value = "search", required = false) String search) {
+        SingleResponse<PageResponse<EmployeeResponse>> response = empInternalService.getAllEmployee(pageable, search);
         return response;
     }
 

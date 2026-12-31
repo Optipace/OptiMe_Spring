@@ -16,6 +16,7 @@ import java.time.LocalDate;
 @NoArgsConstructor
 
 public class AdminUpdateEmployeeRequest {
+    private Long id;
     private String employeeId;
     private String employeeName;
     private String contact;

@@ -156,11 +156,15 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
-    public SingleResponse<PageResponse<EmployeeResponse>> getAllEmployee(Pageable pageable) {
+    public SingleResponse<PageResponse<EmployeeResponse>> getAllEmployee(Pageable pageable, String search) {
         PageResponse<EmployeeResponse> pageData;
         try {
             // Call Employee Profile service via Feign
-            SingleResponse<PageResponse<EmployeeResponse>> apiResponse = employeeClient.getAllEmployee(pageable);
+            SingleResponse<PageResponse<EmployeeResponse>> apiResponse = employeeClient.getAllEmployee(
+                    pageable.getPageNumber(),
+                    pageable.getPageSize(),
+                    search
+            );
             log.info("Employee Service is called");
 
             pageData = apiResponse.getData();
@@ -1106,6 +1110,7 @@ public class AdminServiceImpl implements AdminService {
                     ));
         }
         UpdateIdentityRequest userRequest = new UpdateIdentityRequest();
+        userRequest.setId(request.getUserId());
         userRequest.setEmployeeId(request.getEmployeeId());
         userRequest.setUserName(request.getEmployeeName());
         userRequest.setEmailId(request.getEmailId());
@@ -1113,6 +1118,7 @@ public class AdminServiceImpl implements AdminService {
         userRequest.setRole(request.getRole());
         userRequest.setUserStatus(request.getUserStatus());
         AdminUpdateEmployeeRequest employeeRequest = new AdminUpdateEmployeeRequest();
+        employeeRequest.setId(request.getId());
         employeeRequest.setEmployeeId(request.getEmployeeId());
         employeeRequest.setEmployeeName(request.getEmployeeName());
         employeeRequest.setContact(request.getContact());
