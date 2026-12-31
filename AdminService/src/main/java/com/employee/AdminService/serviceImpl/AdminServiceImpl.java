@@ -1121,6 +1121,7 @@ public class AdminServiceImpl implements AdminService {
         employeeRequest.setId(request.getId());
         employeeRequest.setEmployeeId(request.getEmployeeId());
         employeeRequest.setEmployeeName(request.getEmployeeName());
+        employeeRequest.setEmailId(request.getEmailId());
         employeeRequest.setContact(request.getContact());
         employeeRequest.setRole(request.getRole());
         employeeRequest.setGender(request.getGender());
